@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import ico %}
+{% block title %}Workspace{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <div><div class="eyebrow">Workspace</div><h1 class="display" style="font-size:clamp(38px,5vw,60px);margin-bottom:0">Loan applications</h1></div>
+    <a class="btn btn-light" href="{{ url_for('new_application') }}">New application {{ ico('arrow',16) }}</a>
+  </div>
+  <div class="stats">
+    <div class="glass stat"><b>{{ stats.total }}</b><span>Applications</span></div>
+    <div class="glass stat"><b>{{ stats.running }}</b><span>AI underwriting running</span></div>
+    <div class="glass stat"><b>{{ stats.awaiting }}</b><span>Awaiting officer decision</span></div>
+    <div class="glass stat"><b>{{ stats.approved }} / {{ stats.rejected }}</b><span>Approved / rejected by officers</span></div>
+  </div>
+  <form class="filters" method="get"><input class="in" name="q" placeholder="Search reference, applicant or business" value="{{ q }}" style="min-width:300px"><button class="btn btn-outline btn-sm">Search</button></form>
+  {% if apps %}
+  <div class="glass table-wrap"><table class="t">
+    <thead><tr><th>Reference</th><th>Applicant / business</th><th class="num">Requested</th><th>AI recommendation</th><th>Status</th><th>Officer</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for a in apps %}
+      <tr class="link" data-href="{{ url_for('view_application', app_id=a.id) }}">
+        <td class="mono">{{ a.ref }}</td>
+        <td><b style="font-weight:500">{{ a.applicant_name }}</b><div class="muted small">{{ a.business_name }}</div></td>
+        <td class="num">{{ a.loan_amount|inr }}</td>
+        <td>{% if a.ai_recommendation %}<span class="chip {{ 'ok' if a.ai_recommendation=='APPROVE' else 'warn' if a.ai_recommendation in ('CONDITIONAL_APPROVE','REQUEST_DOCUMENTS') else 'bad' }}">{{ a.ai_recommendation.replace('_',' ').title() }}</span>{% else %}<span class="muted small">—</span>{% endif %}</td>
+        <td><span class="chip {{ 'info' if a.status=='PROCESSING' else 'warn' if a.status in ('AWAITING_DECISION','DOCS_REQUESTED') else 'ok' if a.status=='APPROVED' else 'bad' if a.status in ('REJECTED','ERROR') else '' }}">{{ STATUS_LABELS[a.status] }}</span></td>
+        <td class="muted">{{ a.officer_name }}</td>
+        <td class="muted small">{{ a.updated_at|dt }}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}
+  <div class="glass empty">
+    <div class="icon-box" style="margin:0 auto 16px">{{ ico('doc') }}</div>
+    <h3 class="h3">{{ 'No applications match.' if q else 'No applications yet.' }}</h3>
+    <p class="muted" style="max-width:480px;margin:0 auto 20px">Create an application and upload the applicant's bank statement, GST return, ITR and KYC in any format – PDF, Word, image or spreadsheet.</p>
+    <a class="btn btn-light" href="{{ url_for('new_application') }}">Create the first application</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block after %}<script src="{{ url_for('static', filename='js/common.js') }}"></script>{% endblock %}

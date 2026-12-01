@@ -1,0 +1,35 @@
+{% from '_icons.html' import ico %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>{% block title %}Underwriting Desk{% endblock %} · Agentic MSME Underwriting</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    {% block nav %}
+    <header class="nav">
+      <a class="brand" href="{{ url_for('workspace') }}">Underwriting Desk</a>
+      <nav class="nav-links">
+        <a href="{{ url_for('workspace') }}" class="{{ 'active' if request.endpoint in ('workspace','view_application') }}">Workspace</a>
+        <a href="{{ url_for('new_application') }}" class="{{ 'active' if request.endpoint=='new_application' }}">New application</a>
+        <a href="{{ url_for('activity') }}" class="{{ 'active' if request.endpoint=='activity' }}">Activity log</a>
+      </nav>
+      <div class="nav-right">
+        {% if user %}
+        <div class="who"><b>{{ user.full_name }}</b>{{ user.role|capitalize }}</div>
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline btn-sm">Sign out</button></form>
+        {% endif %}
+      </div>
+    </header>
+    {% endblock %}
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<div style="margin-top:18px">{% for c,m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% block after %}{% endblock %}
+</body>
+</html>

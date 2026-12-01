@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import ico, AGENT_ICONS %}
+{% block title %}Sign in{% endblock %}
+{% block nav %}
+<header class="nav">
+  <a class="brand" href="#top">Underwriting Desk</a>
+  <nav class="nav-links"><a href="#agents">Agents</a><a href="#flow">Workflow</a><a href="#human">Human review</a><a href="#signin">Sign in</a></nav>
+  <div class="nav-right"><a class="btn btn-outline btn-sm" href="#signin">Open workspace</a></div>
+</header>
+{% endblock %}
+{% block content %}
+<section class="hero" id="top">
+  <div class="hero-left">
+    <div class="eyebrow">Agentic AI · MSME loan underwriting</div>
+    <h1 class="display">Set The Case<br>Let Evidence<br>Take Shape</h1>
+    <p class="lede">Bring documents, six specialist AI agents and a human credit officer into one clear workspace. Build an assessment you can understand, review and change.</p>
+    <div class="row">
+      <a class="btn btn-light" href="#agents">Explore the agents {{ ico('arrow',16) }}</a>
+      <a class="btn btn-outline" href="#flow">See a workflow</a>
+    </div>
+    <div class="hero-badge">
+      <div class="avatars"><span>{{ ico('user',22) }}</span><span>{{ ico('review',22) }}</span></div>
+      <p>Human-in-the-loop<small>The AI recommends. Your officer decides.</small></p>
+    </div>
+  </div>
+  <div class="hero-art"><img src="{{ url_for('static', filename='img/hero-modules.svg') }}" alt=""></div>
+  <form class="hero-card glass" id="signin" method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="top"><div class="icon-box">{{ ico('lock') }}</div></div>
+    <div class="h3">Open workspace</div>
+    <div class="muted small">Sign in with your bank credentials.</div>
+    <label class="f" for="u">Username</label>
+    <input class="in" id="u" name="username" autocomplete="username" autofocus required>
+    <label class="f" for="p">Password</label>
+    <input class="in" id="p" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn btn-light" style="width:100%;justify-content:center;margin-top:18px">Sign in {{ ico('arrow',16) }}</button>
+  </form>
+</section>
+
+<section class="section" id="agents">
+  <div class="eyebrow">One orchestrator · six specialists</div>
+  <h2 class="h2" style="margin-top:20px">Every model has a name<br>and a job.</h2>
+  <div class="agent-grid">
+    {% for a in AGENT_CARDS %}
+    <div class="glass mini-agent"><div class="icon-box">{{ ico(AGENT_ICONS[a.key]) }}</div>
+      <div><h4>{{ a.name }}</h4><div class="tiny" style="color:var(--cyan);margin-bottom:6px">{{ a.model }}</div><p>{{ a.description }}</p></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" id="flow">
+  <div class="flow-split">
+    <div>
+      <h2 class="h2">Work That Moves<br>With Evidence.</h2>
+      <p class="muted" style="max-width:420px">Give every handoff a clear purpose, with decisions visible from the first document to the final memo.</p>
+      <div class="feature"><div class="icon-box">{{ ico('review') }}</div><div><h4>Review before it decides</h4><p>The agents produce a recommendation and its evidence. Nothing is approved without the officer.</p></div></div>
+      <div class="feature" id="human"><div class="icon-box">{{ ico('handoff') }}</div><div><h4>Follow every handoff</h4><p>Each agent-to-agent request, response and piece of evidence is routed by the Orchestrator and logged.</p></div></div>
+    </div>
+    <div class="canvas">
+      <div class="paper draft">
+        <div class="draft-head"><div class="icon-box" style="width:38px;height:38px;border-radius:11px">{{ ico('doc',18) }}</div>Underwriting draft</div>
+        <ul class="tl">
+          <li class="done"><b>When</b><span>Documents uploaded</span></li>
+          <li><b>Then</b><span>Agents assess and share evidence</span></li>
+          <li><b>Review</b><span>Officer decision required</span></li>
+        </ul>
+        <a class="btn btn-dark" style="width:100%;justify-content:center" href="#signin">Open workflow {{ ico('arrow',16) }}</a>
+      </div>
+      <svg class="orch-svg" viewBox="0 0 700 340" preserveAspectRatio="none" aria-hidden="true">
+        <path class="edge" d="M385 120 C 470 120, 470 200, 540 200"/><path class="edge" d="M540 200 C 600 200, 600 280, 640 285"/>
+        <circle class="glow" cx="455" cy="150" r="4"/><circle class="glow" cx="560" cy="205" r="4"/>
+      </svg>
+      <div class="node" style="left:56%;top:34%"><div class="sq">{{ ico('doc') }}</div>Documents</div>
+      <div class="node" style="left:75%;top:60%"><div class="sq">{{ ico('hub') }}</div>Agents</div>
+      <div class="node" style="left:91%;top:84%"><div class="sq">{{ ico('review') }}</div>Officer</div>
+    </div>
+  </div>
+</section>
+<footer class="foot">Agentic AI MSME Loan Underwriting Desk · college engineering project · all figures are illustrative demonstration data.</footer>
+{% endblock %}

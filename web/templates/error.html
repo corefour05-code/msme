@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page"><div class="glass empty" style="max-width:640px;margin:40px auto">
+  <div class="eyebrow" style="justify-content:center">Error {{ code }}</div>
+  <h1 class="h2" style="margin-top:14px">That didn't work.</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-light" href="{{ url_for('workspace') if user else url_for('login') }}">Back</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import ico %}
+{% block title %}New application{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-head"><div><div class="eyebrow">Applicant &amp; document input</div><h1 class="display" style="font-size:clamp(38px,5vw,60px);margin-bottom:0">New MSME application</h1></div></div>
+  <form method="post" enctype="multipart/form-data" class="form-grid" id="newform">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="glass" style="padding:28px">
+      <div class="h3">Loan application form</div><div class="muted small">What the applicant declares. The agents check it against the documents.</div>
+      <div class="two"><div><label class="f">Applicant (owner) name *</label><input class="in" name="applicant_name" value="{{ form.get('applicant_name','') }}" required></div>
+        <div><label class="f">Business name *</label><input class="in" name="business_name" value="{{ form.get('business_name','') }}" required></div></div>
+      <div class="two"><div><label class="f">Business type</label><input class="in" name="business_type" value="{{ form.get('business_type','Textile manufacturing') }}"></div>
+        <div><label class="f">Years in business *</label><input class="in" name="vintage_years" type="number" step="any" min="0" value="{{ form.get('vintage_years','') }}" required></div></div>
+      <div class="two"><div><label class="f">Loan amount requested (₹) *</label><input class="in" name="loan_amount" type="number" min="10000" step="any" value="{{ form.get('loan_amount','') }}" required></div>
+        <div><label class="f">Tenure (months) *</label><input class="in" name="tenure_months" type="number" min="6" max="120" value="{{ form.get('tenure_months','60') }}" required></div></div>
+      <div class="two"><div><label class="f">Declared monthly revenue (₹) *</label><input class="in" name="declared_monthly_revenue" type="number" min="1" step="any" value="{{ form.get('declared_monthly_revenue','') }}" required></div>
+        <div><label class="f">Existing monthly EMI (₹)</label><input class="in" name="existing_emi" type="number" min="0" step="any" value="{{ form.get('existing_emi','0') }}"></div></div>
+      <label class="f">Purpose of loan</label><input class="in" name="purpose" value="{{ form.get('purpose','') }}">
+      <label class="f">Credit officer who will receive the CAM report and decide *</label>
+      <select class="in" name="officer_id" required>{% for o in officers %}<option value="{{ o.id }}" {{ 'selected' if form.get('officer_id')|string==o.id|string or (not form and o.id==user.id) }}>{{ o.full_name }} — {{ o.email }}</option>{% endfor %}</select>
+    </div>
+    <div class="paper" style="padding:28px">
+      <div class="h3">Documents</div><div class="muted small">Bank statement · GST return · ITR · KYC. Upload any mix; each file is classified automatically.</div>
+      <label class="drop" id="drop" style="display:block;margin-top:16px">
+        {{ ico('upload',30) }}
+        <div style="font-weight:500;margin-top:8px">Drop files here or click to browse</div>
+        <div class="muted small">Up to {{ 25 }} files · 20 MB each</div>
+        <div class="fmt-row">{% for f in ['PDF','DOC','DOCX','PNG','JPG','TIFF','XLSX','CSV','TXT','RTF'] %}<span class="fmt">{{ f }}</span>{% endfor %}</div>
+        <input type="file" name="documents" id="files" multiple accept=".pdf,.doc,.docx,.rtf,.odt,.txt,.csv,.xls,.xlsx,.ods,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp,.gif">
+      </label>
+      <ul class="filelist" id="filelist"></ul>
+      <button class="btn btn-dark" style="width:100%;justify-content:center;margin-top:20px">Create application {{ ico('arrow',16) }}</button>
+      <p class="muted small" style="margin:12px 0 0">You will start the AI underwriting from the next screen.</p>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block after %}<script src="{{ url_for('static', filename='js/common.js') }}"></script>{% endblock %}

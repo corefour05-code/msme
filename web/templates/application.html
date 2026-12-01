@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import ico, AGENT_ICONS %}
+{% block title %}{{ a.ref }}{% endblock %}
+{% block content %}
+<div class="page" id="appPage" data-state-url="{{ url_for('state', app_id=a.id) }}" data-csrf="{{ csrf_token }}"
+     data-can-decide="{{ '1' if can_decide else '0' }}" data-report-url="{{ url_for('report', app_id=a.id) }}" data-app-id="{{ a.id }}">
+  <div class="app-head">
+    <div>
+      <div class="eyebrow">{{ a.ref }} · created by {{ a.created_by_name }}</div>
+      <h1 class="display" style="font-size:clamp(36px,4.6vw,58px);margin:16px 0 0">{{ a.business_name }}</h1>
+      <div class="muted">{{ a.applicant_name }}{% if a.business_type %} · {{ a.business_type }}{% endif %}{% if a.purpose %} · {{ a.purpose }}{% endif %}</div>
+      <div class="facts">
+        <div class="glass fact"><b>{{ a.loan_amount|inr }}</b>Requested · {{ a.tenure_months }} months</div>
+        <div class="glass fact"><b>{{ a.declared_monthly_revenue|inr }}</b>Declared monthly revenue</div>
+        <div class="glass fact"><b>{{ a.existing_emi|inr }}</b>Existing EMI</div>
+        <div class="glass fact"><b>{{ '%g'|format(a.vintage_years) }} yrs</b>In business</div>
+        <div class="glass fact"><b>{{ a.officer_name }}</b>Deciding officer</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div id="statusChip" class="chip info" style="margin-bottom:12px">{{ STATUS_LABELS[a.status] }}</div><br>
+      {% if editable %}
+      <form method="post" action="{{ url_for('start_run', app_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-light" {{ 'disabled' if not docs }}>{{ 'Re-run AI underwriting' if a.run_count else 'Start AI underwriting' }} {{ ico('arrow',16) }}</button></form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if editable %}
+  <div class="paper" style="padding:24px;margin-bottom:18px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="h3">Applicant &amp; document input</div>
+        <div class="muted small">{% if a.status=='DOCS_REQUESTED' %}The officer requested more documents{% if a.decision_remarks %}: “{{ a.decision_remarks }}”{% endif %}. Add them and re-run.{% else %}Review the files, then start. PDF, Word, images, spreadsheets and text are all read.{% endif %}</div></div>
+    </div>
+    <div style="margin-top:10px">
+      {% for d in docs %}<div class="doc-row"><span>{{ d.original_name }} <span class="fmt">{{ (d.detected_format or d.ext)|upper }}</span> <span class="muted small">{{ '%.0f'|format(d.size/1024) }} KB</span></span>
+        <form method="post" action="{{ url_for('delete_document', app_id=a.id, doc_id=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline" style="color:#333;border-color:#ccc">Remove</button></form></div>
+      {% else %}<div class="muted small" style="padding:8px 0">No documents yet.</div>{% endfor %}
+    </div>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('add_documents', app_id=a.id) }}" id="addform" style="margin-top:14px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="drop" id="drop" style="display:block;padding:20px">{{ ico('upload',26) }}<div style="font-weight:500;margin-top:6px">Drop more files or click to browse</div>
+        <input type="file" name="documents" id="files" multiple accept=".pdf,.doc,.docx,.rtf,.odt,.txt,.csv,.xls,.xlsx,.ods,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp,.gif"></label>
+      <ul class="filelist" id="filelist"></ul>
+      <button class="btn btn-dark btn-sm" style="margin-top:12px">Upload selected</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="top-grid">
+    <div class="paper draft" style="width:auto">
+      <div class="draft-head"><div class="icon-box" style="width:38px;height:38px;border-radius:11px">{{ ico('hub',18) }}</div>Underwriting workflow</div>
+      <ul class="tl" id="timeline">
+        <li data-k="orchestrator"><b>AI Orchestrator</b><span>Plans, routes, consolidates</span></li>
+        {% for ag in agents %}<li data-k="{{ ag.key }}"><b>{{ ag.name }}</b><span class="tl-sum">Queued</span></li>{% endfor %}
+        <li data-k="officer"><b>Human bank officer</b><span class="tl-sum">Final decision</span></li>
+      </ul>
+    </div>
+    <div class="canvas orch-canvas" id="orchCanvas">
+      <svg class="orch-svg" id="orchSvg"></svg>
+      <div class="node orch" id="orchNode" style="left:50%;top:47%"><div class="sq">{{ ico('hub') }}</div><div style="font-weight:600;letter-spacing:.14em;font-size:11px;margin-top:4px">AI ORCHESTRATOR</div></div>
+      {% set pos = {'document_intelligence':(15,24),'financial_analysis':(50,10),'fraud_detection':(85,24),'risk_assessment':(85,70),'loan_structuring':(50,86),'compliance':(15,70)} %}
+      {% for ag in agents %}<div class="node{{ ' top' if pos[ag.key][1] < 40 }}" data-key="{{ ag.key }}" {{ 'data-top=1' if pos[ag.key][1] < 40 }} style="left:{{ pos[ag.key][0] }}%;top:{{ pos[ag.key][1] }}%"><div class="sq"><span class="state"></span>{{ ico(AGENT_ICONS[ag.key]) }}</div>{{ ag.name.replace(' Agent','') }}</div>{% endfor %}
+      <div class="legend"><span><i></i>Task request</span><span><i class="r"></i>Response</span><span><i class="e"></i>Evidence</span><span>A2A · routed by the Orchestrator</span></div>
+    </div>
+  </div>
+
+  <div class="agent-cards">
+    {% for ag in agents %}
+    <button class="glass acard" data-key="{{ ag.key }}">
+      <div class="head"><div class="icon-box">{{ ico(AGENT_ICONS[ag.key]) }}</div>
+        <div><h4>{{ ag.name }}</h4><div class="model">{{ ag.model }}</div></div>
+        <div class="st"><span class="dot"></span><span class="st-text">Queued</span></div></div>
+      <div class="sum">{{ ag.description }}</div><div class="tr"></div>
+    </button>
+    {% endfor %}
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="a2a">A2A flow</button>
+    {% for ag in agents %}<button class="tab" data-tab="{{ ag.key }}">{{ ag.name.replace(' Agent','') }}</button>{% endfor %}
+    <button class="tab" data-tab="cam">CAM report</button>
+  </div>
+  <div class="glass panel" id="panel"><div class="muted">Waiting to start. Upload documents and press <b>Start AI underwriting</b>.</div></div>
+
+  <div class="glass decision hidden" id="decisionBox">
+    <div class="decision-grid">
+      <div>
+        <div class="row" style="gap:14px;margin-bottom:10px"><div class="icon-box">{{ ico('review') }}</div><div><div class="eyebrow" style="margin-bottom:6px">Human-in-the-loop final decision</div><h3 class="h3" style="font-size:26px;letter-spacing:-.02em">Ready when you are.</h3></div></div>
+        <p class="muted" style="margin:8px 0 14px">The AI agents recommend and supply evidence. Approving, rejecting or requesting documents is the credit officer's call.</p>
+        <div id="recBox"></div>
+        <div class="row" style="margin-top:16px">
+          <a class="btn btn-outline btn-sm" target="_blank" href="{{ url_for('report', app_id=a.id) }}">{{ ico('doc',16) }} Open CAM (PDF)</a>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('report', app_id=a.id, dl=1) }}">Download</a>
+          <form method="post" action="{{ url_for('resend', app_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline btn-sm">{{ ico('mail',16) }} Resend e-mail</button></form>
+        </div>
+        <div id="emailBox" class="small muted" style="margin-top:12px"></div>
+      </div>
+      <div>
+        {% if can_decide %}
+        <form method="post" action="{{ url_for('decide', app_id=a.id) }}" id="decisionForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="f" for="remarks" style="margin-top:0">Officer remarks <span class="muted">(required to reject or request documents)</span></label>
+          <textarea class="in" id="remarks" name="remarks" rows="4" placeholder="Record the reasoning behind your decision"></textarea>
+          <div class="dbtns">
+            <button class="btn btn-ok" name="decision" value="approve">Approve</button>
+            <button class="btn btn-danger" name="decision" value="reject">Reject</button>
+            <button class="btn btn-outline" name="decision" value="request_documents">Request documents</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="callout info">Only a credit officer can record the final decision. This case is assigned to <b>{{ a.officer_name }}</b>.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="glass decision hidden" id="decidedBox"></div>
+</div>
+{% endblock %}
+{% block after %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/application.js') }}"></script>
+{% endblock %}

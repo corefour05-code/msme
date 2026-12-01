@@ -1,0 +1,20 @@
+{% macro ico(name, size=22) -%}
+<svg class="ico" style="width:{{size}}px;height:{{size}}px" viewBox="0 0 24 24" aria-hidden="true">{% if name=='doc' %}<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>
+{% elif name=='chart' %}<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>
+{% elif name=='shield' %}<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5"/><circle cx="12" cy="16" r=".7"/>
+{% elif name=='gauge' %}<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1"/>
+{% elif name=='check' %}<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2 2 4-4"/>
+{% elif name=='coins' %}<ellipse cx="12" cy="7" rx="6" ry="3"/><path d="M6 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+{% elif name=='hub' %}<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2"/>
+{% elif name=='user' %}<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+{% elif name=='lock' %}<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+{% elif name=='arrow' %}<path d="M5 12h14M13 6l6 6-6 6"/>
+{% elif name=='upload' %}<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>
+{% elif name=='mail' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
+{% elif name=='log' %}<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>
+{% elif name=='review' %}<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12l2 2 4-4"/>
+{% elif name=='handoff' %}<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><circle cx="12" cy="6" r="2"/><path d="M12 8v3M8.5 15.5L11 11.5M15.5 15.5L13 11.5"/>
+{% elif name=='pen' %}<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>
+{% endif %}</svg>
+{%- endmacro %}
+{% set AGENT_ICONS = {'document_intelligence':'doc','financial_analysis':'chart','fraud_detection':'shield','risk_assessment':'gauge','compliance':'check','loan_structuring':'coins'} %}
